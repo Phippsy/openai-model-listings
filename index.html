@@ -1396,7 +1396,7 @@
       function updateChart(filteredData) {
         const chartBars = document.getElementById("chartBars");
 
-        // Count available models by deployment type from filtered data
+        // Count from filtered data (excludes deployment type filtering)
         const counts = {};
         filteredData.forEach((item) => {
           if (item.is_available) {
@@ -1405,7 +1405,7 @@
           }
         });
 
-        // Get all unique deployment types from allData to ensure all bars always show
+        // Get all deployment types from allData to ensure all bars show
         const allTypes = new Set();
         allData.forEach((item) => {
           if (item.is_available) {
@@ -1413,7 +1413,7 @@
           }
         });
 
-        // Create array with all types, including those with 0 count in filtered data
+        // Create array with all types
         const allCounts = Array.from(allTypes).map(type => [type, counts[type] || 0]);
         
         // Sort by count descending
@@ -1498,23 +1498,24 @@
           return text.toLowerCase().includes(pattern);
         };
 
-        const filtered = allData.filter((item) => {
+        // Filter for chart - excludes deployment type filtering
+        const filteredForChart = allData.filter((item) => {
           const matchesCountry = matchesPattern(item.region, countryFilter);
           const matchesModel = matchesPattern(item.model_name, modelFilter);
+          const matchesAvailableOnly = !availableOnly || item.is_available;
+
+          return matchesCountry && matchesModel && matchesAvailableOnly;
+        });
+
+        // Filter for results - includes deployment type filtering
+        const filtered = filteredForChart.filter((item) => {
           const matchesAvailability =
             selectedAvailabilityTypes.size === 0 ||
             selectedAvailabilityTypes.has(item.availability_type);
-          const matchesAvailableOnly = !availableOnly || item.is_available;
-
-          return (
-            matchesCountry &&
-            matchesModel &&
-            matchesAvailability &&
-            matchesAvailableOnly
-          );
+          return matchesAvailability;
         });
 
-        updateChart(filtered);
+        updateChart(filteredForChart);
         renderResults(filtered);
       }
 
