@@ -1,0 +1,66 @@
+{
+    "Global Standard": {
+        "processing_scope": "global",
+        "processing_boundary": "Any Azure geography where the model is deployed",
+        "summary": "Requests may be processed outside the selected region.",
+        "detailed_description": "Global Standard deployments allow Azure OpenAI to process prompts and responses in any Azure geography where the model is deployed. Data at rest remains in the customer-selected Azure region, but inference processing is not restricted to that region.",
+        "suitable_for_strict_data_residency": false,
+        "compliance_note": "Not suitable for customers requiring processing to occur only within a specific country or region."
+    },
+    "Global Batch": {
+        "processing_scope": "global",
+        "processing_boundary": "Any Azure geography where the model is deployed",
+        "summary": "Batch processing may occur outside the selected region.",
+        "detailed_description": "Global Batch deployments process large asynchronous workloads. Prompts and responses may be processed in any Azure geography where the model is deployed, while data at rest remains in the customer-selected region.",
+        "suitable_for_strict_data_residency": false,
+        "compliance_note": "Not suitable for strict in-country or single-region processing requirements."
+    },
+    "Global Provisioned managed": {
+        "processing_scope": "global",
+        "processing_boundary": "Any Azure geography where the model is deployed",
+        "summary": "Provisioned capacity with global processing scope.",
+        "detailed_description": "Global Provisioned deployments provide reserved capacity but still allow inference processing to occur in any Azure geography where the model is deployed. Data at rest remains in the selected region.",
+        "suitable_for_strict_data_residency": false,
+        "compliance_note": "Provisioned capacity does not imply geographic processing restriction."
+    },
+    "Data Zone Standard": {
+        "processing_scope": "data_zone",
+        "processing_boundary": "Microsoft-defined data zone (for example, United States or European Union)",
+        "summary": "Processing is restricted to a defined data zone, not a single country.",
+        "detailed_description": "Data Zone Standard deployments restrict prompt and response processing to a Microsoft-defined data zone. For example, a deployment in a US region may process data anywhere within the United States data zone; a deployment in an EU member nation may process data in that or any other EU member nation.",
+        "suitable_for_strict_data_residency": false,
+        "compliance_note": "Suitable for zone-level residency (e.g. EU or US), but not for single-country-only processing."
+    },
+    "Data Zone Batch": {
+        "processing_scope": "data_zone",
+        "processing_boundary": "Microsoft-defined data zone (for example, United States or European Union)",
+        "summary": "Batch processing within a defined data zone.",
+        "detailed_description": "Data Zone Batch deployments process asynchronous workloads within a Microsoft-defined data zone. Data at rest remains in the selected region, while processing may occur anywhere within the zone.",
+        "suitable_for_strict_data_residency": false,
+        "compliance_note": "Not suitable for customers requiring processing to stay within a single country."
+    },
+    "Data Zone Provisioned managed": {
+        "processing_scope": "data_zone",
+        "processing_boundary": "Microsoft-defined data zone (for example, United States or European Union)",
+        "summary": "Provisioned capacity with data zone processing boundaries.",
+        "detailed_description": "Data Zone Provisioned deployments reserve capacity while restricting inference processing to a Microsoft-defined data zone. Data at rest remains in the selected region.",
+        "suitable_for_strict_data_residency": false,
+        "compliance_note": "Provisioned capacity does not imply single-country processing."
+    },
+    "Standard": {
+        "processing_scope": "regional",
+        "processing_boundary": "Selected Azure region / geography",
+        "summary": "Processing occurs within the selected Azure region or geography.",
+        "detailed_description": "Standard deployments are region-scoped and are intended to keep inference processing within the selected Azure geography. This is the closest option to region- or country-specific processing, subject to Azure geography definitions.",
+        "suitable_for_strict_data_residency": true,
+        "compliance_note": "Recommended starting point for customers with regional or country-level processing requirements. Exact interpretation should be confirmed with Azure compliance documentation."
+    },
+    "Provisioned managed": {
+        "processing_scope": "regional",
+        "processing_boundary": "Selected Azure region / geography",
+        "summary": "Provisioned capacity with regional processing scope.",
+        "detailed_description": "Provisioned managed deployments reserve dedicated capacity in a specific Azure region. Inference processing is intended to occur within the selected geography.",
+        "suitable_for_strict_data_residency": true,
+        "compliance_note": "Provisioned capacity improves performance predictability but does not change geographic processing guarantees."
+    }
+}
