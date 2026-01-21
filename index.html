@@ -1405,8 +1405,19 @@
           }
         });
 
-        // Convert to array and sort by count descending
-        const sortedCounts = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        // Get all unique deployment types from allData to ensure all bars always show
+        const allTypes = new Set();
+        allData.forEach((item) => {
+          if (item.is_available) {
+            allTypes.add(item.availability_type);
+          }
+        });
+
+        // Create array with all types, including those with 0 count in filtered data
+        const allCounts = Array.from(allTypes).map(type => [type, counts[type] || 0]);
+        
+        // Sort by count descending
+        const sortedCounts = allCounts.sort((a, b) => b[1] - a[1]);
 
         if (sortedCounts.length === 0) {
           chartBars.innerHTML =
@@ -1415,12 +1426,12 @@
         }
 
         // Find max count for percentage calculation
-        const maxCount = sortedCounts[0][1];
+        const maxCount = Math.max(...sortedCounts.map(c => c[1]));
 
         // Build chart HTML with interactive bars
         chartBars.innerHTML = sortedCounts
           .map(([type, count]) => {
-            const percentage = (count / maxCount) * 100;
+            const percentage = maxCount > 0 ? (count / maxCount) * 100 : 0;
             const isSelected = selectedAvailabilityTypes.has(type);
             const deselectedClass = isSelected ? "" : " deselected";
             return `
