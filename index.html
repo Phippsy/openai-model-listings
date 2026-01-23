@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Azure OpenAI Model Availability</title>
+    <title>AI Model Explorer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -1023,6 +1023,94 @@
         color: var(--color-text-tertiary);
         font-size: 13px;
       }
+
+      /* Tab Navigation */
+      .tab-nav {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 32px;
+        border-bottom: 2px solid var(--color-border);
+        padding-bottom: 0;
+      }
+
+      .tab-button {
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        padding: 12px 24px;
+        font-family: "Inter", sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--color-text-secondary);
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-bottom: -2px;
+      }
+
+      .tab-button:hover {
+        color: var(--color-text-primary);
+        background: var(--color-hover-bg);
+      }
+
+      .tab-button.active {
+        color: var(--color-primary);
+        border-bottom-color: var(--color-primary);
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      /* Provider table specific styles */
+      .provider-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--color-surface-bg);
+        border: 1px solid var(--color-border);
+      }
+
+      .tag-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      .tag {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 500;
+        background: var(--color-secondary-bg);
+        color: var(--color-text-secondary);
+      }
+
+      .availability-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+      }
+
+      .availability-check.available {
+        color: var(--color-success);
+      }
+
+      .availability-check.unavailable {
+        color: var(--color-text-tertiary);
+      }
+
+      .pricing-cell {
+        font-family: "SF Mono", "Consolas", monospace;
+        font-size: 11px;
+      }
     </style>
   </head>
   <body>
@@ -1031,6 +1119,15 @@
         <span id="themeIcon">☀️</span>
         <span id="themeText">Light</span>
       </button>
+
+      <!-- Tab Navigation -->
+      <div class="tab-nav">
+        <button class="tab-button active" onclick="switchTab('azure')">Azure Availability</button>
+        <button class="tab-button" onclick="switchTab('providers')">Model Comparison</button>
+      </div>
+
+      <!-- Azure Availability Tab -->
+      <div id="tab-azure" class="tab-content active">
       <h1>
         <div class="header-content">
           <div>
@@ -1133,6 +1230,95 @@
         No results match your filters. Try adjusting your search criteria.
       </div>
     </div>
+    </div>
+    <!-- End Azure Availability Tab -->
+
+    <!-- Model Comparison Tab -->
+    <div id="tab-providers" class="tab-content">
+      <h1>
+        <div class="header-content">
+          <div>
+            <span>Model Provider Comparison</span>
+          </div>
+        </div>
+        <div class="stats-well">
+          <div class="stat-item">
+            <span class="stat-item-label">Total</span>
+            <span class="stat-item-value primary" id="providerTotalModels">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-item-label">Filtered</span>
+            <span class="stat-item-value primary" id="providerFilteredModels">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-item-label">Providers</span>
+            <span class="stat-item-value success" id="providerCount">0</span>
+          </div>
+        </div>
+      </h1>
+
+      <div class="filters">
+        <div class="filters-left">
+          <div class="filter-group">
+            <label for="providerNameFilter">Provider <span style="font-weight: 400; color: var(--text-secondary);">(use * for wildcards)</span></label>
+            <input
+              type="text"
+              id="providerNameFilter"
+              placeholder="e.g., OpenAI, Anthropic, Google"
+              autocomplete="off" />
+            <div class="autocomplete-dropdown" id="providerAutocomplete"></div>
+          </div>
+
+          <div class="filter-group">
+            <label for="providerModelFilter">Model Name <span style="font-weight: 400; color: var(--text-secondary);">(use * for wildcards)</span></label>
+            <input
+              type="text"
+              id="providerModelFilter"
+              placeholder="e.g., gpt-4*, claude*, gemini*"
+              autocomplete="off" />
+            <div class="autocomplete-dropdown" id="providerModelAutocomplete"></div>
+          </div>
+
+          <div class="filter-group">
+            <label for="providerTagFilter">Tags</label>
+            <input
+              type="text"
+              id="providerTagFilter"
+              placeholder="e.g., reasoning, fast, cheap"
+              autocomplete="off" />
+            <div class="autocomplete-dropdown" id="providerTagAutocomplete"></div>
+          </div>
+
+          <div class="filter-actions" style="grid-column: 1 / -1">
+            <button class="clear-filters" onclick="clearProviderFilters()">
+              Clear Filters
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <table id="providerTable">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Provider</th>
+            <th>Modalities</th>
+            <th>Context</th>
+            <th>Pricing ($/1M tokens)</th>
+            <th>Availability</th>
+            <th>Tags</th>
+          </tr>
+        </thead>
+        <tbody id="providerResultsBody">
+          <!-- Results will be populated here -->
+        </tbody>
+      </table>
+
+      <div id="providerNoResults" class="no-results" style="display: none">
+        No results match your filters. Try adjusting your search criteria.
+      </div>
+    </div>
+    <!-- End Model Comparison Tab -->
 
     <div class="modal-overlay" id="definitionsModal">
       <div class="modal">
@@ -1609,6 +1795,217 @@
 
       // Load data on page load
       loadData();
+
+      // =========== PROVIDER COMPARISON TAB ===========
+      let providerData = [];
+      let allProviders = new Set();
+      let allProviderModels = new Set();
+      let allTags = new Set();
+
+      // Tab switching
+      function switchTab(tabName) {
+        // Hide all tabs
+        document.querySelectorAll('.tab-content').forEach(tab => {
+          tab.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-button').forEach(btn => {
+          btn.classList.remove('active');
+        });
+        
+        // Show selected tab
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+        event.target.classList.add('active');
+
+        // Load provider data if switching to providers tab
+        if (tabName === 'providers' && providerData.length === 0) {
+          loadProviderData();
+        }
+      }
+
+      // Load provider data
+      async function loadProviderData() {
+        try {
+          const response = await fetch("model-provider-listings.json");
+          if (!response.ok) throw new Error("Failed to load provider data");
+          
+          const jsonData = await response.json();
+          providerData = jsonData.models || [];
+
+          // Extract unique values for autocomplete
+          providerData.forEach((model) => {
+            allProviders.add(model.provider);
+            allProviderModels.add(model.display_name);
+            if (model.tags) {
+              model.tags.forEach(tag => allTags.add(tag));
+            }
+          });
+
+          // Set up autocomplete for provider filters
+          setupAutocomplete('providerNameFilter', 'providerAutocomplete', allProviders);
+          setupAutocomplete('providerModelFilter', 'providerModelAutocomplete', allProviderModels);
+          setupAutocomplete('providerTagFilter', 'providerTagAutocomplete', allTags);
+
+          // Initial render
+          filterAndRenderProviders();
+        } catch (error) {
+          console.error("Error loading provider data:", error);
+        }
+      }
+
+      // Helper function for pattern matching (reuse from Azure tab)
+      const matchesPattern = (text, pattern) => {
+        if (!pattern) return true;
+        if (pattern.includes('*')) {
+          const regexPattern = pattern
+            .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+            .replace(/\*/g, '.*');
+          const regex = new RegExp('^' + regexPattern + '$', 'i');
+          return regex.test(text);
+        }
+        return text.toLowerCase().includes(pattern.toLowerCase());
+      };
+
+      // Filter and render providers
+      function filterAndRenderProviders() {
+        const providerFilter = document.getElementById('providerNameFilter').value.toLowerCase().trim();
+        const modelFilter = document.getElementById('providerModelFilter').value.toLowerCase().trim();
+        const tagFilter = document.getElementById('providerTagFilter').value.toLowerCase().trim();
+
+        const filtered = providerData.filter((model) => {
+          const matchesProvider = matchesPattern(model.provider, providerFilter);
+          const matchesModel = matchesPattern(model.display_name, modelFilter);
+          const matchesTag = !tagFilter || (model.tags && model.tags.some(tag => 
+            matchesPattern(tag, tagFilter)
+          ));
+
+          return matchesProvider && matchesModel && matchesTag;
+        });
+
+        renderProviderResults(filtered);
+        updateProviderStats(filtered);
+      }
+
+      // Render provider results
+      function renderProviderResults(data) {
+        const tbody = document.getElementById('providerResultsBody');
+        const noResults = document.getElementById('providerNoResults');
+        const table = document.getElementById('providerTable');
+
+        tbody.innerHTML = '';
+
+        if (data.length === 0) {
+          table.style.display = 'none';
+          noResults.style.display = 'block';
+          return;
+        }
+
+        table.style.display = 'table';
+        noResults.style.display = 'none';
+
+        data.forEach((model) => {
+          const row = document.createElement('tr');
+          
+          // Model name
+          const modelCell = document.createElement('td');
+          modelCell.innerHTML = `
+            <div style="font-weight: 600; color: var(--color-text-primary);">${model.display_name}</div>
+            <div style="font-size: 11px; color: var(--color-text-tertiary); font-family: monospace;">${model.id}</div>
+          `;
+          row.appendChild(modelCell);
+
+          // Provider
+          const providerCell = document.createElement('td');
+          providerCell.innerHTML = `<span class="provider-badge">${model.provider}</span>`;
+          row.appendChild(providerCell);
+
+          // Modalities
+          const modalitiesCell = document.createElement('td');
+          if (model.modalities && model.modalities.length > 0) {
+            modalitiesCell.innerHTML = model.modalities.map(m => 
+              `<span class="tag">${m}</span>`
+            ).join(' ');
+          } else {
+            modalitiesCell.textContent = '—';
+          }
+          row.appendChild(modalitiesCell);
+
+          // Context length
+          const contextCell = document.createElement('td');
+          contextCell.className = 'pricing-cell';
+          if (model.context_length_tokens) {
+            contextCell.textContent = (model.context_length_tokens / 1000).toLocaleString() + 'K';
+          } else {
+            contextCell.textContent = '—';
+          }
+          row.appendChild(contextCell);
+
+          // Pricing
+          const pricingCell = document.createElement('td');
+          pricingCell.className = 'pricing-cell';
+          if (model.pricing && (model.pricing.input_per_1m || model.pricing.output_per_1m)) {
+            const input = model.pricing.input_per_1m ? `$${model.pricing.input_per_1m.toFixed(2)}` : '—';
+            const output = model.pricing.output_per_1m ? `$${model.pricing.output_per_1m.toFixed(2)}` : '—';
+            pricingCell.innerHTML = `
+              <div style="font-size: 10px; color: var(--color-text-secondary);">In: ${input}</div>
+              <div style="font-size: 10px; color: var(--color-text-secondary);">Out: ${output}</div>
+            `;
+          } else {
+            pricingCell.textContent = '—';
+          }
+          row.appendChild(pricingCell);
+
+          // Availability
+          const availabilityCell = document.createElement('td');
+          if (model.availability) {
+            const avail = [];
+            if (model.availability.openai_api) avail.push('OpenAI');
+            if (model.availability.azure_ai_foundry) avail.push('Azure');
+            if (model.availability.openrouter) avail.push('OpenRouter');
+            availabilityCell.innerHTML = avail.map(a => 
+              `<span class="availability-check available">✓ ${a}</span>`
+            ).join('<br>');
+          } else {
+            availabilityCell.textContent = '—';
+          }
+          row.appendChild(availabilityCell);
+
+          // Tags
+          const tagsCell = document.createElement('td');
+          if (model.tags && model.tags.length > 0) {
+            tagsCell.innerHTML = '<div class="tag-list">' + 
+              model.tags.map(tag => `<span class="tag">${tag}</span>`).join('') +
+              '</div>';
+          } else {
+            tagsCell.textContent = '—';
+          }
+          row.appendChild(tagsCell);
+
+          tbody.appendChild(row);
+        });
+      }
+
+      // Update provider stats
+      function updateProviderStats(filteredData) {
+        const uniqueProviders = new Set(filteredData.map(m => m.provider));
+        
+        document.getElementById('providerTotalModels').textContent = providerData.length;
+        document.getElementById('providerFilteredModels').textContent = filteredData.length;
+        document.getElementById('providerCount').textContent = uniqueProviders.size;
+      }
+
+      // Clear provider filters
+      function clearProviderFilters() {
+        document.getElementById('providerNameFilter').value = '';
+        document.getElementById('providerModelFilter').value = '';
+        document.getElementById('providerTagFilter').value = '';
+        filterAndRenderProviders();
+      }
+
+      // Set up event listeners for provider tab
+      document.getElementById('providerNameFilter')?.addEventListener('input', filterAndRenderProviders);
+      document.getElementById('providerModelFilter')?.addEventListener('input', filterAndRenderProviders);
+      document.getElementById('providerTagFilter')?.addEventListener('input', filterAndRenderProviders);
+
     </script>
   </body>
 </html>

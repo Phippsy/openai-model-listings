@@ -1,0 +1,513 @@
+{
+    "meta": {
+        "generated_at": "2026-01-23",
+        "pricing_unit": "USD_per_1M_tokens",
+        "notes": [
+            "Prices can differ by region, contract, or routing (especially on Azure AI Foundry / MaaS).",
+            "Some providers separate cache hits/misses (DeepSeek) or long-context tiers (Anthropic, Google)."
+        ],
+        "sources": {
+            "openai_model_compare": "https://platform.openai.com/docs/models/compare",
+            "anthropic_pricing": "https://platform.claude.com/docs/en/about-claude/pricing",
+            "google_vertex_pricing": "https://cloud.google.com/vertex-ai/generative-ai/pricing",
+            "deepseek_pricing": "https://api-docs.deepseek.com/quick_start/pricing/",
+            "azure_foundry_catalog": "https://ai.azure.us/explore/models"
+        }
+    },
+    "models": [
+        {
+            "id": "openai/gpt-4o",
+            "display_name": "GPT-4o",
+            "provider": "OpenAI",
+            "open_weight": false,
+            "modalities": [
+                "text",
+                "vision",
+                "audio"
+            ],
+            "context_length_tokens": null,
+            "max_output_tokens": null,
+            "pricing": {
+                "input_per_1m": null,
+                "output_per_1m": null,
+                "notes": "See OpenAI model compare/pricing; not captured in this snapshot."
+            },
+            "availability": {
+                "openai_api": true,
+                "azure_ai_foundry": true,
+                "openrouter": true
+            },
+            "tags": [
+                "general",
+                "multimodal",
+                "production"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        },
+        {
+            "id": "openai/gpt-4o-mini",
+            "display_name": "GPT-4o mini",
+            "provider": "OpenAI",
+            "open_weight": false,
+            "modalities": [
+                "text",
+                "vision"
+            ],
+            "context_length_tokens": null,
+            "max_output_tokens": null,
+            "pricing": {
+                "input_per_1m": 0.15,
+                "output_per_1m": 0.60,
+                "notes": "From OpenAI model compare page."
+            },
+            "availability": {
+                "openai_api": true,
+                "azure_ai_foundry": true,
+                "openrouter": true
+            },
+            "tags": [
+                "fast",
+                "cheap",
+                "multimodal"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        },
+        {
+            "id": "openai/gpt-4.1-mini",
+            "display_name": "GPT-4.1 mini",
+            "provider": "OpenAI",
+            "open_weight": false,
+            "modalities": [
+                "text",
+                "vision"
+            ],
+            "context_length_tokens": 1048576,
+            "max_output_tokens": 32768,
+            "pricing": {
+                "input_per_1m": 0.40,
+                "output_per_1m": 1.60,
+                "notes": "From OpenAI model compare page."
+            },
+            "availability": {
+                "openai_api": true,
+                "azure_ai_foundry": true,
+                "openrouter": true
+            },
+            "tags": [
+                "long-context",
+                "coding",
+                "general"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        },
+        {
+            "id": "openai/gpt-4.1-nano",
+            "display_name": "GPT-4.1 nano",
+            "provider": "OpenAI",
+            "open_weight": false,
+            "modalities": [
+                "text",
+                "vision"
+            ],
+            "context_length_tokens": 1048576,
+            "max_output_tokens": 32768,
+            "pricing": {
+                "input_per_1m": null,
+                "output_per_1m": null,
+                "notes": "See OpenAI model compare page."
+            },
+            "availability": {
+                "openai_api": true,
+                "azure_ai_foundry": true,
+                "openrouter": true
+            },
+            "tags": [
+                "ultra-fast",
+                "edge-ish"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        },
+        {
+            "id": "openai/o3",
+            "display_name": "o3",
+            "provider": "OpenAI",
+            "open_weight": false,
+            "modalities": [
+                "text",
+                "vision"
+            ],
+            "context_length_tokens": 200000,
+            "max_output_tokens": 100000,
+            "pricing": {
+                "input_per_1m": 10.00,
+                "output_per_1m": 40.00,
+                "notes": "From OpenAI model compare page."
+            },
+            "availability": {
+                "openai_api": true,
+                "azure_ai_foundry": true,
+                "openrouter": true
+            },
+            "tags": [
+                "reasoning",
+                "hard-problems"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        },
+        {
+            "id": "openai/o4-mini",
+            "display_name": "o4-mini",
+            "provider": "OpenAI",
+            "open_weight": false,
+            "modalities": [
+                "text",
+                "vision"
+            ],
+            "context_length_tokens": 200000,
+            "max_output_tokens": 100000,
+            "pricing": {
+                "input_per_1m": 1.10,
+                "output_per_1m": 4.40,
+                "notes": "From OpenAI model compare page."
+            },
+            "availability": {
+                "openai_api": true,
+                "azure_ai_foundry": true,
+                "openrouter": true
+            },
+            "tags": [
+                "reasoning-lite",
+                "value"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        },
+        {
+            "id": "anthropic/claude-sonnet-4.5",
+            "display_name": "Claude Sonnet 4.5",
+            "provider": "Anthropic",
+            "open_weight": false,
+            "modalities": [
+                "text",
+                "vision"
+            ],
+            "context_length_tokens": null,
+            "max_output_tokens": null,
+            "pricing": {
+                "input_per_1m": 3.00,
+                "output_per_1m": 15.00,
+                "notes": "Standard pricing table; excludes caching/long-context tiers."
+            },
+            "availability": {
+                "anthropic_api": true,
+                "azure_ai_foundry": true,
+                "vertex_ai": true,
+                "bedrock": true,
+                "openrouter": true
+            },
+            "tags": [
+                "assistant",
+                "strong-writing",
+                "reasoning"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        },
+        {
+            "id": "anthropic/claude-opus-4.5",
+            "display_name": "Claude Opus 4.5",
+            "provider": "Anthropic",
+            "open_weight": false,
+            "modalities": [
+                "text",
+                "vision"
+            ],
+            "context_length_tokens": null,
+            "max_output_tokens": null,
+            "pricing": {
+                "input_per_1m": 5.00,
+                "output_per_1m": 25.00,
+                "notes": "Standard pricing table; excludes caching/long-context tiers."
+            },
+            "availability": {
+                "anthropic_api": true,
+                "azure_ai_foundry": true,
+                "vertex_ai": true,
+                "bedrock": true,
+                "openrouter": true
+            },
+            "tags": [
+                "frontier",
+                "premium"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        },
+        {
+            "id": "anthropic/claude-haiku-4.5",
+            "display_name": "Claude Haiku 4.5",
+            "provider": "Anthropic",
+            "open_weight": false,
+            "modalities": [
+                "text",
+                "vision"
+            ],
+            "context_length_tokens": null,
+            "max_output_tokens": null,
+            "pricing": {
+                "input_per_1m": 1.00,
+                "output_per_1m": 5.00,
+                "notes": "Standard pricing table; excludes caching/long-context tiers."
+            },
+            "availability": {
+                "anthropic_api": true,
+                "azure_ai_foundry": true,
+                "vertex_ai": true,
+                "bedrock": true,
+                "openrouter": true
+            },
+            "tags": [
+                "fast",
+                "cheap"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        },
+        {
+            "id": "google/gemini-2.5-pro",
+            "display_name": "Gemini 2.5 Pro",
+            "provider": "Google (Vertex AI)",
+            "open_weight": false,
+            "modalities": [
+                "text",
+                "vision",
+                "audio"
+            ],
+            "context_length_tokens": null,
+            "max_output_tokens": null,
+            "pricing": {
+                "input_per_1m": 1.25,
+                "output_per_1m": 10.00,
+                "notes": "Token pricing for <=200K input tier; higher tier exists >200K."
+            },
+            "availability": {
+                "vertex_ai": true,
+                "openrouter": true,
+                "azure_ai_foundry": false
+            },
+            "tags": [
+                "frontier",
+                "multimodal",
+                "long-context-tiered"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        },
+        {
+            "id": "google/gemini-2.5-flash",
+            "display_name": "Gemini 2.5 Flash",
+            "provider": "Google (Vertex AI)",
+            "open_weight": false,
+            "modalities": [
+                "text",
+                "vision",
+                "audio"
+            ],
+            "context_length_tokens": null,
+            "max_output_tokens": null,
+            "pricing": {
+                "input_per_1m": 0.30,
+                "output_per_1m": 2.50,
+                "notes": "Token pricing; <=200K tier shown."
+            },
+            "availability": {
+                "vertex_ai": true,
+                "openrouter": true,
+                "azure_ai_foundry": false
+            },
+            "tags": [
+                "fast",
+                "value",
+                "multimodal"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        },
+        {
+            "id": "google/gemini-2.5-flash-lite",
+            "display_name": "Gemini 2.5 Flash Lite",
+            "provider": "Google (Vertex AI)",
+            "open_weight": false,
+            "modalities": [
+                "text",
+                "vision",
+                "audio"
+            ],
+            "context_length_tokens": null,
+            "max_output_tokens": null,
+            "pricing": {
+                "input_per_1m": 0.10,
+                "output_per_1m": 0.40,
+                "notes": "Token pricing; <=200K tier shown."
+            },
+            "availability": {
+                "vertex_ai": true,
+                "openrouter": true,
+                "azure_ai_foundry": false
+            },
+            "tags": [
+                "very-cheap",
+                "fast"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        },
+        {
+            "id": "google/gemini-2.0-flash",
+            "display_name": "Gemini 2.0 Flash",
+            "provider": "Google (Vertex AI)",
+            "open_weight": false,
+            "modalities": [
+                "text",
+                "vision",
+                "audio"
+            ],
+            "context_length_tokens": null,
+            "max_output_tokens": null,
+            "pricing": {
+                "input_per_1m": 0.15,
+                "output_per_1m": 0.60,
+                "notes": "Token-based pricing shown."
+            },
+            "availability": {
+                "vertex_ai": true,
+                "openrouter": true,
+                "azure_ai_foundry": false
+            },
+            "tags": [
+                "cheap",
+                "fast"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        },
+        {
+            "id": "deepseek/deepseek-chat",
+            "display_name": "DeepSeek Chat (V3.2 non-thinking)",
+            "provider": "DeepSeek",
+            "open_weight": false,
+            "modalities": [
+                "text"
+            ],
+            "context_length_tokens": 128000,
+            "max_output_tokens": 8192,
+            "pricing": {
+                "input_per_1m": 0.28,
+                "output_per_1m": 0.42,
+                "notes": "Uses cache hit/miss; this is cache-miss input price + output price."
+            },
+            "availability": {
+                "deepseek_api": true,
+                "openrouter": true,
+                "azure_ai_foundry": true
+            },
+            "tags": [
+                "very-cheap",
+                "general"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        },
+        {
+            "id": "deepseek/deepseek-reasoner",
+            "display_name": "DeepSeek Reasoner (V3.2 thinking mode)",
+            "provider": "DeepSeek",
+            "open_weight": false,
+            "modalities": [
+                "text"
+            ],
+            "context_length_tokens": 128000,
+            "max_output_tokens": 65536,
+            "pricing": {
+                "input_per_1m": 0.28,
+                "output_per_1m": 0.42,
+                "notes": "Same token prices shown for the model table; thinking affects default/max output."
+            },
+            "availability": {
+                "deepseek_api": true,
+                "openrouter": true,
+                "azure_ai_foundry": true
+            },
+            "tags": [
+                "reasoning",
+                "very-cheap"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        },
+        {
+            "id": "meta/llama-3.1-70b-instruct",
+            "display_name": "Llama 3.1 70B Instruct",
+            "provider": "Meta (open-weight)",
+            "open_weight": true,
+            "modalities": [
+                "text"
+            ],
+            "context_length_tokens": null,
+            "max_output_tokens": null,
+            "pricing": {
+                "input_per_1m": null,
+                "output_per_1m": null,
+                "notes": "Hosted pricing varies by platform (Azure, OpenRouter, Together, etc.)."
+            },
+            "availability": {
+                "azure_ai_foundry": true,
+                "openrouter": true
+            },
+            "tags": [
+                "open-weight",
+                "self-hostable",
+                "enterprise"
+            ],
+            "benchmarks": {
+                "arena_elo": null,
+                "mmlu": null
+            }
+        }
+    ]
+}
