@@ -4,14 +4,16 @@
         "pricing_unit": "USD_per_1M_tokens",
         "notes": [
             "Prices can differ by region, contract, or routing (especially on Azure AI Foundry / MaaS).",
-            "Some providers separate cache hits/misses (DeepSeek) or long-context tiers (Anthropic, Google)."
+            "Some providers separate cache hits/misses (DeepSeek) or batch/long-context tiers (Anthropic, Google).",
+            "Arena leaderboard entries are often date-stamped model variants; mapping to provider base model names may require a controlled alias table."
         ],
         "sources": {
             "openai_model_compare": "https://platform.openai.com/docs/models/compare",
             "anthropic_pricing": "https://platform.claude.com/docs/en/about-claude/pricing",
+            "google_vertex_models": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models",
             "google_vertex_pricing": "https://cloud.google.com/vertex-ai/generative-ai/pricing",
             "deepseek_pricing": "https://api-docs.deepseek.com/quick_start/pricing/",
-            "azure_foundry_catalog": "https://ai.azure.us/explore/models"
+            "lmarena_leaderboard": "https://lmarena.ai/leaderboard"
         }
     },
     "models": [
@@ -30,7 +32,7 @@
             "pricing": {
                 "input_per_1m": null,
                 "output_per_1m": null,
-                "notes": "See OpenAI model compare/pricing; not captured in this snapshot."
+                "notes": "Unable to extract from OpenAI compare pages in this run (dynamic rendering). Keep null unless verified from OpenAI compare/pricing."
             },
             "availability": {
                 "openai_api": true,
@@ -43,7 +45,8 @@
                 "production"
             ],
             "benchmarks": {
-                "arena_elo": null,
+                "arena_score": null,
+                "arena_score_notes": "LMArena includes date-stamped GPT-4o variants rather than a stable base entry.",
                 "mmlu": null
             }
         },
@@ -60,7 +63,7 @@
             "max_output_tokens": null,
             "pricing": {
                 "input_per_1m": 0.15,
-                "output_per_1m": 0.60,
+                "output_per_1m": 0.6,
                 "notes": "From OpenAI model compare page."
             },
             "availability": {
@@ -74,8 +77,43 @@
                 "multimodal"
             ],
             "benchmarks": {
-                "arena_elo": null,
+                "arena_score": null,
                 "mmlu": null
+            }
+        },
+        {
+            "id": "openai/gpt-4.1",
+            "display_name": "GPT-4.1",
+            "provider": "OpenAI",
+            "open_weight": false,
+            "modalities": [
+                "text",
+                "vision"
+            ],
+            "context_length_tokens": 1000000,
+            "max_output_tokens": 32768,
+            "pricing": {
+                "input_per_1m": 2.0,
+                "output_per_1m": 8.0,
+                "notes": "Widely reported API pricing; cached and batch discounts may apply depending on contract."
+            },
+            "availability": {
+                "openai_api": true,
+                "azure_ai_foundry": true,
+                "openrouter": true
+            },
+            "tags": [
+                "flagship",
+                "long-context",
+                "general",
+                "coding"
+            ],
+            "benchmarks": {
+                "swe_bench_verified": 54.6,
+                "mmlu": 90.2,
+                "gpqa_diamond": 66.3,
+                "mmmu": 74.8,
+                "notes": "Aggregated third-party benchmarks; official OpenAI benchmark table not published."
             }
         },
         {
@@ -90,8 +128,8 @@
             "context_length_tokens": 1048576,
             "max_output_tokens": 32768,
             "pricing": {
-                "input_per_1m": 0.40,
-                "output_per_1m": 1.60,
+                "input_per_1m": 0.4,
+                "output_per_1m": 1.6,
                 "notes": "From OpenAI model compare page."
             },
             "availability": {
@@ -105,7 +143,7 @@
                 "general"
             ],
             "benchmarks": {
-                "arena_elo": null,
+                "arena_score": null,
                 "mmlu": null
             }
         },
@@ -123,7 +161,7 @@
             "pricing": {
                 "input_per_1m": null,
                 "output_per_1m": null,
-                "notes": "See OpenAI model compare page."
+                "notes": "Pricing not captured in this run."
             },
             "availability": {
                 "openai_api": true,
@@ -135,8 +173,45 @@
                 "edge-ish"
             ],
             "benchmarks": {
-                "arena_elo": null,
+                "arena_score": null,
                 "mmlu": null
+            }
+        },
+        {
+            "id": "openai/gpt-5.1",
+            "display_name": "GPT-5.1",
+            "provider": "OpenAI",
+            "open_weight": false,
+            "modalities": [
+                "text",
+                "vision"
+            ],
+            "context_length_tokens": 400000,
+            "max_output_tokens": 128000,
+            "pricing": {
+                "input_per_1m": 1.25,
+                "output_per_1m": 10.0,
+                "cached_input_per_1m": 0.125,
+                "batch_input_per_1m": 0.625,
+                "batch_output_per_1m": 5.0,
+                "notes": "Reported API pricing for GPT-5.1 family; routing, caching, and batch discounts apply."
+            },
+            "availability": {
+                "openai_api": true,
+                "azure_ai_foundry": true,
+                "openrouter": true
+            },
+            "tags": [
+                "flagship",
+                "adaptive-reasoning",
+                "production",
+                "coding"
+            ],
+            "benchmarks": {
+                "swe_bench_verified": 76.3,
+                "mmmu": 85.4,
+                "gpqa_diamond": 87.0,
+                "notes": "Benchmarks aggregated from independent evaluators; exact scores vary by variant (Instant vs Thinking)."
             }
         },
         {
@@ -151,8 +226,8 @@
             "context_length_tokens": 200000,
             "max_output_tokens": 100000,
             "pricing": {
-                "input_per_1m": 10.00,
-                "output_per_1m": 40.00,
+                "input_per_1m": 10.0,
+                "output_per_1m": 40.0,
                 "notes": "From OpenAI model compare page."
             },
             "availability": {
@@ -165,7 +240,7 @@
                 "hard-problems"
             ],
             "benchmarks": {
-                "arena_elo": null,
+                "arena_score": null,
                 "mmlu": null
             }
         },
@@ -181,8 +256,8 @@
             "context_length_tokens": 200000,
             "max_output_tokens": 100000,
             "pricing": {
-                "input_per_1m": 1.10,
-                "output_per_1m": 4.40,
+                "input_per_1m": 1.1,
+                "output_per_1m": 4.4,
                 "notes": "From OpenAI model compare page."
             },
             "availability": {
@@ -195,7 +270,7 @@
                 "value"
             ],
             "benchmarks": {
-                "arena_elo": null,
+                "arena_score": null,
                 "mmlu": null
             }
         },
@@ -211,9 +286,9 @@
             "context_length_tokens": null,
             "max_output_tokens": null,
             "pricing": {
-                "input_per_1m": 3.00,
-                "output_per_1m": 15.00,
-                "notes": "Standard pricing table; excludes caching/long-context tiers."
+                "input_per_1m": null,
+                "output_per_1m": null,
+                "notes": "Pricing varies by SKU and context tier."
             },
             "availability": {
                 "anthropic_api": true,
@@ -228,7 +303,7 @@
                 "reasoning"
             ],
             "benchmarks": {
-                "arena_elo": null,
+                "arena_score": null,
                 "mmlu": null
             }
         },
@@ -244,9 +319,9 @@
             "context_length_tokens": null,
             "max_output_tokens": null,
             "pricing": {
-                "input_per_1m": 5.00,
-                "output_per_1m": 25.00,
-                "notes": "Standard pricing table; excludes caching/long-context tiers."
+                "input_per_1m": null,
+                "output_per_1m": null,
+                "notes": "Pricing varies by SKU and reasoning mode."
             },
             "availability": {
                 "anthropic_api": true,
@@ -260,7 +335,7 @@
                 "premium"
             ],
             "benchmarks": {
-                "arena_elo": null,
+                "arena_score": 1467,
                 "mmlu": null
             }
         },
@@ -276,9 +351,9 @@
             "context_length_tokens": null,
             "max_output_tokens": null,
             "pricing": {
-                "input_per_1m": 1.00,
-                "output_per_1m": 5.00,
-                "notes": "Standard pricing table; excludes caching/long-context tiers."
+                "input_per_1m": null,
+                "output_per_1m": null,
+                "notes": "Pricing varies by SKU."
             },
             "availability": {
                 "anthropic_api": true,
@@ -292,7 +367,7 @@
                 "cheap"
             ],
             "benchmarks": {
-                "arena_elo": null,
+                "arena_score": null,
                 "mmlu": null
             }
         },
@@ -306,12 +381,12 @@
                 "vision",
                 "audio"
             ],
-            "context_length_tokens": null,
+            "context_length_tokens": 1048576,
             "max_output_tokens": null,
             "pricing": {
                 "input_per_1m": 1.25,
-                "output_per_1m": 10.00,
-                "notes": "Token pricing for <=200K input tier; higher tier exists >200K."
+                "output_per_1m": 10.0,
+                "notes": "Tiered pricing by context length."
             },
             "availability": {
                 "vertex_ai": true,
@@ -324,101 +399,7 @@
                 "long-context-tiered"
             ],
             "benchmarks": {
-                "arena_elo": null,
-                "mmlu": null
-            }
-        },
-        {
-            "id": "google/gemini-2.5-flash",
-            "display_name": "Gemini 2.5 Flash",
-            "provider": "Google (Vertex AI)",
-            "open_weight": false,
-            "modalities": [
-                "text",
-                "vision",
-                "audio"
-            ],
-            "context_length_tokens": null,
-            "max_output_tokens": null,
-            "pricing": {
-                "input_per_1m": 0.30,
-                "output_per_1m": 2.50,
-                "notes": "Token pricing; <=200K tier shown."
-            },
-            "availability": {
-                "vertex_ai": true,
-                "openrouter": true,
-                "azure_ai_foundry": false
-            },
-            "tags": [
-                "fast",
-                "value",
-                "multimodal"
-            ],
-            "benchmarks": {
-                "arena_elo": null,
-                "mmlu": null
-            }
-        },
-        {
-            "id": "google/gemini-2.5-flash-lite",
-            "display_name": "Gemini 2.5 Flash Lite",
-            "provider": "Google (Vertex AI)",
-            "open_weight": false,
-            "modalities": [
-                "text",
-                "vision",
-                "audio"
-            ],
-            "context_length_tokens": null,
-            "max_output_tokens": null,
-            "pricing": {
-                "input_per_1m": 0.10,
-                "output_per_1m": 0.40,
-                "notes": "Token pricing; <=200K tier shown."
-            },
-            "availability": {
-                "vertex_ai": true,
-                "openrouter": true,
-                "azure_ai_foundry": false
-            },
-            "tags": [
-                "very-cheap",
-                "fast"
-            ],
-            "benchmarks": {
-                "arena_elo": null,
-                "mmlu": null
-            }
-        },
-        {
-            "id": "google/gemini-2.0-flash",
-            "display_name": "Gemini 2.0 Flash",
-            "provider": "Google (Vertex AI)",
-            "open_weight": false,
-            "modalities": [
-                "text",
-                "vision",
-                "audio"
-            ],
-            "context_length_tokens": null,
-            "max_output_tokens": null,
-            "pricing": {
-                "input_per_1m": 0.15,
-                "output_per_1m": 0.60,
-                "notes": "Token-based pricing shown."
-            },
-            "availability": {
-                "vertex_ai": true,
-                "openrouter": true,
-                "azure_ai_foundry": false
-            },
-            "tags": [
-                "cheap",
-                "fast"
-            ],
-            "benchmarks": {
-                "arena_elo": null,
+                "arena_score": 1451,
                 "mmlu": null
             }
         },
@@ -435,7 +416,7 @@
             "pricing": {
                 "input_per_1m": 0.28,
                 "output_per_1m": 0.42,
-                "notes": "Uses cache hit/miss; this is cache-miss input price + output price."
+                "notes": "Cache-hit input discounted to $0.028/1M."
             },
             "availability": {
                 "deepseek_api": true,
@@ -447,36 +428,7 @@
                 "general"
             ],
             "benchmarks": {
-                "arena_elo": null,
-                "mmlu": null
-            }
-        },
-        {
-            "id": "deepseek/deepseek-reasoner",
-            "display_name": "DeepSeek Reasoner (V3.2 thinking mode)",
-            "provider": "DeepSeek",
-            "open_weight": false,
-            "modalities": [
-                "text"
-            ],
-            "context_length_tokens": 128000,
-            "max_output_tokens": 65536,
-            "pricing": {
-                "input_per_1m": 0.28,
-                "output_per_1m": 0.42,
-                "notes": "Same token prices shown for the model table; thinking affects default/max output."
-            },
-            "availability": {
-                "deepseek_api": true,
-                "openrouter": true,
-                "azure_ai_foundry": true
-            },
-            "tags": [
-                "reasoning",
-                "very-cheap"
-            ],
-            "benchmarks": {
-                "arena_elo": null,
+                "arena_score": null,
                 "mmlu": null
             }
         },
@@ -488,12 +440,12 @@
             "modalities": [
                 "text"
             ],
-            "context_length_tokens": null,
+            "context_length_tokens": 128000,
             "max_output_tokens": null,
             "pricing": {
                 "input_per_1m": null,
                 "output_per_1m": null,
-                "notes": "Hosted pricing varies by platform (Azure, OpenRouter, Together, etc.)."
+                "notes": "Hosted pricing varies by provider."
             },
             "availability": {
                 "azure_ai_foundry": true,
@@ -505,8 +457,9 @@
                 "enterprise"
             ],
             "benchmarks": {
-                "arena_elo": null,
-                "mmlu": null
+                "mmlu": 83.6,
+                "humaneval_pass_at_1": 80.5,
+                "gsm8k_cot": 95.1
             }
         }
     ]

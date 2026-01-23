@@ -1122,203 +1122,718 @@
 
       <!-- Tab Navigation -->
       <div class="tab-nav">
-        <button class="tab-button active" onclick="switchTab('azure')">Azure Availability</button>
-        <button class="tab-button" onclick="switchTab('providers')">Model Comparison</button>
+        <button class="tab-button active" onclick="switchTab('azure')">
+          Azure Availability
+        </button>
+        <button class="tab-button" onclick="switchTab('providers')">
+          Model Comparison
+        </button>
+        <button class="tab-button" onclick="switchTab('swaps')">
+          Recommended Swaps
+        </button>
       </div>
 
       <!-- Azure Availability Tab -->
       <div id="tab-azure" class="tab-content active">
-      <h1>
-        <div class="header-content">
-          <div>
-            <span>Azure OpenAI Model Availability</span>
-            <button
-              class="definitions-btn"
-              id="definitionsBtn"
-              aria-label="View deployment type definitions">
-              <i class="fa-solid fa-circle-info"></i>
-              <span>Definitions</span>
-            </button>
+        <h1>
+          <div class="header-content">
+            <div>
+              <span>Azure OpenAI Model Availability</span>
+              <button
+                class="definitions-btn"
+                id="definitionsBtn"
+                aria-label="View deployment type definitions">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>Definitions</span>
+              </button>
+            </div>
           </div>
-        </div>
-        <div class="stats-well">
-          <div class="stat-item">
-            <span class="stat-item-label">Total</span>
-            <span class="stat-item-value primary" id="totalRecords">0</span>
+          <div class="stats-well">
+            <div class="stat-item">
+              <span class="stat-item-label">Total</span>
+              <span class="stat-item-value primary" id="totalRecords">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-item-label">Filtered</span>
+              <span class="stat-item-value primary" id="filteredRecords"
+                >0</span
+              >
+            </div>
+            <div class="stat-item">
+              <span class="stat-item-label">Available</span>
+              <span class="stat-item-value success" id="availableCount">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-item-label">Unavailable</span>
+              <span class="stat-item-value danger" id="unavailableCount"
+                >0</span
+              >
+            </div>
           </div>
-          <div class="stat-item">
-            <span class="stat-item-label">Filtered</span>
-            <span class="stat-item-value primary" id="filteredRecords">0</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-item-label">Available</span>
-            <span class="stat-item-value success" id="availableCount">0</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-item-label">Unavailable</span>
-            <span class="stat-item-value danger" id="unavailableCount">0</span>
-          </div>
-        </div>
-      </h1>
+        </h1>
 
-      <div class="filters">
-        <div class="filters-left">
-          <div class="filter-group">
-            <label for="countryFilter">Region/Country <span style="font-weight: 400; color: var(--text-secondary);">(use * for wildcards)</span></label>
-            <input
-              type="text"
-              id="countryFilter"
-              placeholder="e.g., east, *us*, west*"
-              autocomplete="off" />
-            <div class="autocomplete-dropdown" id="countryAutocomplete"></div>
-          </div>
+        <div class="filters">
+          <div class="filters-left">
+            <div class="filter-group">
+              <label for="countryFilter"
+                >Region/Country
+                <span style="font-weight: 400; color: var(--text-secondary)"
+                  >(use * for wildcards)</span
+                ></label
+              >
+              <input
+                type="text"
+                id="countryFilter"
+                placeholder="e.g., east, *us*, west*"
+                autocomplete="off" />
+              <div class="autocomplete-dropdown" id="countryAutocomplete"></div>
+            </div>
 
-          <div class="filter-group">
-            <label for="modelFilter">Model Name <span style="font-weight: 400; color: var(--text-secondary);">(use * for wildcards)</span></label>
-            <input
-              type="text"
-              id="modelFilter"
-              placeholder="e.g., gpt-4*, *turbo, gpt-3.5"
-              autocomplete="off" />
-            <div class="autocomplete-dropdown" id="modelAutocomplete"></div>
-          </div>
+            <div class="filter-group">
+              <label for="modelFilter"
+                >Model Name
+                <span style="font-weight: 400; color: var(--text-secondary)"
+                  >(use * for wildcards)</span
+                ></label
+              >
+              <input
+                type="text"
+                id="modelFilter"
+                placeholder="e.g., gpt-4*, *turbo, gpt-3.5"
+                autocomplete="off" />
+              <div class="autocomplete-dropdown" id="modelAutocomplete"></div>
+            </div>
 
-          <div class="filter-group">
-            <label>Status</label>
-            <div class="toggle-switch">
-              <input type="checkbox" id="availableOnlyFilter" />
-              <label for="availableOnlyFilter">Available only</label>
+            <div class="filter-group">
+              <label>Status</label>
+              <div class="toggle-switch">
+                <input type="checkbox" id="availableOnlyFilter" />
+                <label for="availableOnlyFilter">Available only</label>
+              </div>
+            </div>
+
+            <div class="filter-actions" style="grid-column: 1 / -1">
+              <button class="clear-filters" onclick="clearFilters()">
+                Clear Filters
+              </button>
             </div>
           </div>
 
-          <div class="filter-actions" style="grid-column: 1 / -1">
-            <button class="clear-filters" onclick="clearFilters()">
-              Clear Filters
-            </button>
+          <div class="chart-container">
+            <div class="chart-title">
+              <label>Deployment Type</label>
+              <span class="chart-helper-text">(click to toggle)</span>
+            </div>
+            <div class="chart-bars" id="chartBars">
+              <div class="chart-empty">Loading...</div>
+            </div>
           </div>
         </div>
 
-        <div class="chart-container">
-          <div class="chart-title">
-            <label>Deployment Type</label>
-            <span class="chart-helper-text">(click to toggle)</span>
-          </div>
-          <div class="chart-bars" id="chartBars">
-            <div class="chart-empty">Loading...</div>
-          </div>
+        <div id="errorContainer"></div>
+        <div id="loadingContainer" class="loading">Loading data...</div>
+
+        <div class="results">
+          <table id="resultsTable" style="display: none">
+            <thead>
+              <tr>
+                <th>Region</th>
+                <th>Model Name</th>
+                <th>Availability Type</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+
+        <div id="noResults" class="no-results" style="display: none">
+          No results match your filters. Try adjusting your search criteria.
         </div>
       </div>
+      <!-- End Azure Availability Tab -->
 
-      <div id="errorContainer"></div>
-      <div id="loadingContainer" class="loading">Loading data...</div>
+      <!-- Model Comparison Tab -->
+      <div id="tab-providers" class="tab-content">
+        <h1>
+          <div class="header-content">
+            <div>
+              <span>Model Provider Comparison</span>
+            </div>
+          </div>
+          <div class="stats-well">
+            <div class="stat-item">
+              <span class="stat-item-label">Total</span>
+              <span class="stat-item-value primary" id="providerTotalModels"
+                >0</span
+              >
+            </div>
+            <div class="stat-item">
+              <span class="stat-item-label">Filtered</span>
+              <span class="stat-item-value primary" id="providerFilteredModels"
+                >0</span
+              >
+            </div>
+            <div class="stat-item">
+              <span class="stat-item-label">Providers</span>
+              <span class="stat-item-value success" id="providerCount">0</span>
+            </div>
+          </div>
+        </h1>
 
-      <div class="results">
-        <table id="resultsTable" style="display: none">
+        <div class="filters">
+          <div class="filters-left">
+            <div class="filter-group">
+              <label for="providerNameFilter"
+                >Provider
+                <span style="font-weight: 400; color: var(--text-secondary)"
+                  >(use * for wildcards)</span
+                ></label
+              >
+              <input
+                type="text"
+                id="providerNameFilter"
+                placeholder="e.g., OpenAI, Anthropic, Google"
+                autocomplete="off" />
+              <div
+                class="autocomplete-dropdown"
+                id="providerAutocomplete"></div>
+            </div>
+
+            <div class="filter-group">
+              <label for="providerModelFilter"
+                >Model Name
+                <span style="font-weight: 400; color: var(--text-secondary)"
+                  >(use * for wildcards)</span
+                ></label
+              >
+              <input
+                type="text"
+                id="providerModelFilter"
+                placeholder="e.g., gpt-4*, claude*, gemini*"
+                autocomplete="off" />
+              <div
+                class="autocomplete-dropdown"
+                id="providerModelAutocomplete"></div>
+            </div>
+
+            <div class="filter-group">
+              <label for="providerTagFilter">Tags</label>
+              <input
+                type="text"
+                id="providerTagFilter"
+                placeholder="e.g., reasoning, fast, cheap"
+                autocomplete="off" />
+              <div
+                class="autocomplete-dropdown"
+                id="providerTagAutocomplete"></div>
+            </div>
+
+            <div class="filter-actions" style="grid-column: 1 / -1">
+              <button class="clear-filters" onclick="clearProviderFilters()">
+                Clear Filters
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <table id="providerTable">
           <thead>
             <tr>
-              <th>Region</th>
-              <th>Model Name</th>
-              <th>Availability Type</th>
-              <th>Status</th>
+              <th>Model</th>
+              <th>Provider</th>
+              <th>Modalities</th>
+              <th>Context</th>
+              <th>Input ($/1M)</th>
+              <th>Output ($/1M)</th>
+              <th>Availability</th>
+              <th>Arena Score</th>
             </tr>
           </thead>
-          <tbody id="resultsBody"></tbody>
+          <tbody id="providerResultsBody">
+            <!-- Results will be populated here -->
+          </tbody>
         </table>
-      </div>
 
-      <div id="noResults" class="no-results" style="display: none">
-        No results match your filters. Try adjusting your search criteria.
-      </div>
-    </div>
-    </div>
-    <!-- End Azure Availability Tab -->
-
-    <!-- Model Comparison Tab -->
-    <div id="tab-providers" class="tab-content">
-      <h1>
-        <div class="header-content">
-          <div>
-            <span>Model Provider Comparison</span>
-          </div>
-        </div>
-        <div class="stats-well">
-          <div class="stat-item">
-            <span class="stat-item-label">Total</span>
-            <span class="stat-item-value primary" id="providerTotalModels">0</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-item-label">Filtered</span>
-            <span class="stat-item-value primary" id="providerFilteredModels">0</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-item-label">Providers</span>
-            <span class="stat-item-value success" id="providerCount">0</span>
-          </div>
-        </div>
-      </h1>
-
-      <div class="filters">
-        <div class="filters-left">
-          <div class="filter-group">
-            <label for="providerNameFilter">Provider <span style="font-weight: 400; color: var(--text-secondary);">(use * for wildcards)</span></label>
-            <input
-              type="text"
-              id="providerNameFilter"
-              placeholder="e.g., OpenAI, Anthropic, Google"
-              autocomplete="off" />
-            <div class="autocomplete-dropdown" id="providerAutocomplete"></div>
-          </div>
-
-          <div class="filter-group">
-            <label for="providerModelFilter">Model Name <span style="font-weight: 400; color: var(--text-secondary);">(use * for wildcards)</span></label>
-            <input
-              type="text"
-              id="providerModelFilter"
-              placeholder="e.g., gpt-4*, claude*, gemini*"
-              autocomplete="off" />
-            <div class="autocomplete-dropdown" id="providerModelAutocomplete"></div>
-          </div>
-
-          <div class="filter-group">
-            <label for="providerTagFilter">Tags</label>
-            <input
-              type="text"
-              id="providerTagFilter"
-              placeholder="e.g., reasoning, fast, cheap"
-              autocomplete="off" />
-            <div class="autocomplete-dropdown" id="providerTagAutocomplete"></div>
-          </div>
-
-          <div class="filter-actions" style="grid-column: 1 / -1">
-            <button class="clear-filters" onclick="clearProviderFilters()">
-              Clear Filters
-            </button>
-          </div>
+        <div id="providerNoResults" class="no-results" style="display: none">
+          No results match your filters. Try adjusting your search criteria.
         </div>
       </div>
+      <!-- End Model Comparison Tab -->
 
-      <table id="providerTable">
-        <thead>
-          <tr>
-            <th>Model</th>
-            <th>Provider</th>
-            <th>Modalities</th>
-            <th>Context</th>
-            <th>Pricing ($/1M tokens)</th>
-            <th>Availability</th>
-            <th>Tags</th>
-          </tr>
-        </thead>
-        <tbody id="providerResultsBody">
-          <!-- Results will be populated here -->
-        </tbody>
-      </table>
+      <!-- Recommended Swaps Tab -->
+      <div id="tab-swaps" class="tab-content">
+        <h1>
+          <div class="header-content">
+            <div>
+              <span>Recommended Model Swaps</span>
+            </div>
+          </div>
+        </h1>
 
-      <div id="providerNoResults" class="no-results" style="display: none">
-        No results match your filters. Try adjusting your search criteria.
+        <div style="max-width: 1000px; margin: 0 auto">
+          <section style="margin-bottom: 48px">
+            <h2
+              style="
+                color: var(--color-primary);
+                font-size: 20px;
+                font-weight: 700;
+                margin-bottom: 16px;
+                border-bottom: 2px solid var(--color-border);
+                padding-bottom: 8px;
+              ">
+              Swap-out for <strong>GPT-4.1</strong>
+              <span
+                style="
+                  font-weight: 400;
+                  font-size: 14px;
+                  color: var(--color-text-secondary);
+                "
+                >(flagship general + strong coding, long context)</span
+              >
+            </h2>
+
+            <div
+              style="
+                margin-bottom: 24px;
+                padding: 20px;
+                background: var(--color-surface-bg);
+                border-radius: 12px;
+                border: 1px solid var(--color-border);
+              ">
+              <h3
+                style="
+                  color: var(--color-text-primary);
+                  font-size: 16px;
+                  font-weight: 600;
+                  margin-bottom: 8px;
+                ">
+                1. Google Vertex AI — Gemini 2.5 Pro
+              </h3>
+              <p
+                style="
+                  color: var(--color-text-secondary);
+                  line-height: 1.6;
+                  margin-bottom: 8px;
+                ">
+                Best like-for-like "flagship" replacement: very competitive
+                token economics at the high end (input
+                <strong style="color: var(--color-primary)">$1.25/M</strong>,
+                output
+                <strong style="color: var(--color-primary)">$10/M</strong> for
+                ≤200K input) and supports long context tiers.
+              </p>
+              <p
+                style="
+                  color: var(--color-text-tertiary);
+                  line-height: 1.6;
+                  font-size: 13px;
+                ">
+                <em>Why it's recommended:</em> Strong all-rounder, multimodal,
+                and the price point is in the same "premium-but-usable" band as
+                GPT-4.1 class models rather than Opus-class pricing.
+              </p>
+            </div>
+
+            <div
+              style="
+                margin-bottom: 24px;
+                padding: 20px;
+                background: var(--color-surface-bg);
+                border-radius: 12px;
+                border: 1px solid var(--color-border);
+              ">
+              <h3
+                style="
+                  color: var(--color-text-primary);
+                  font-size: 16px;
+                  font-weight: 600;
+                  margin-bottom: 8px;
+                ">
+                2. Anthropic — Claude Sonnet 4.5
+              </h3>
+              <p
+                style="
+                  color: var(--color-text-secondary);
+                  line-height: 1.6;
+                  margin-bottom: 8px;
+                ">
+                Strong general assistant with particularly good writing/coding
+                behavior; priced at
+                <strong style="color: var(--color-primary)">$3/M input</strong>
+                and
+                <strong style="color: var(--color-primary)"
+                  >$15/M output</strong
+                >
+                (with caching/batch options).
+              </p>
+              <p
+                style="
+                  color: var(--color-text-tertiary);
+                  line-height: 1.6;
+                  font-size: 13px;
+                ">
+                <em>Why it's recommended:</em> If your GPT-4.1 usage leans
+                toward agentic coding + structured writing, Sonnet is often the
+                most straightforward lateral move.
+              </p>
+            </div>
+
+            <div
+              style="
+                margin-bottom: 24px;
+                padding: 20px;
+                background: var(--color-surface-bg);
+                border-radius: 12px;
+                border: 1px solid var(--color-border);
+              ">
+              <h3
+                style="
+                  color: var(--color-text-primary);
+                  font-size: 16px;
+                  font-weight: 600;
+                  margin-bottom: 8px;
+                ">
+                3. DeepSeek — deepseek-chat (V3.2)
+              </h3>
+              <p
+                style="
+                  color: var(--color-text-secondary);
+                  line-height: 1.6;
+                  margin-bottom: 8px;
+                ">
+                The cost-leader option:
+                <strong style="color: var(--color-primary)"
+                  >$0.28/M input (cache miss)</strong
+                >,
+                <strong style="color: var(--color-primary)"
+                  >$0.028/M input (cache hit)</strong
+                >,
+                <strong style="color: var(--color-primary)"
+                  >$0.42/M output</strong
+                >, with <strong>128K</strong> context.
+              </p>
+              <p
+                style="
+                  color: var(--color-text-tertiary);
+                  line-height: 1.6;
+                  font-size: 13px;
+                ">
+                <em>Why it's recommended:</em> When you need "good enough"
+                general capability at huge scale or for cost-sensitive workloads
+                (but you'll usually give up some frontier-level reliability vs
+                Gemini/Claude).
+              </p>
+            </div>
+          </section>
+
+          <section style="margin-bottom: 48px">
+            <h2
+              style="
+                color: var(--color-primary);
+                font-size: 20px;
+                font-weight: 700;
+                margin-bottom: 16px;
+                border-bottom: 2px solid var(--color-border);
+                padding-bottom: 8px;
+              ">
+              Swap-out for <strong>o4-mini</strong>
+              <span
+                style="
+                  font-weight: 400;
+                  font-size: 14px;
+                  color: var(--color-text-secondary);
+                "
+                >(value "reasoning-lite")</span
+              >
+            </h2>
+
+            <div
+              style="
+                margin-bottom: 24px;
+                padding: 20px;
+                background: var(--color-surface-bg);
+                border-radius: 12px;
+                border: 1px solid var(--color-border);
+              ">
+              <h3
+                style="
+                  color: var(--color-text-primary);
+                  font-size: 16px;
+                  font-weight: 600;
+                  margin-bottom: 8px;
+                ">
+                1. Google Vertex AI — Gemini 2.5 Flash
+              </h3>
+              <p
+                style="
+                  color: var(--color-text-secondary);
+                  line-height: 1.6;
+                  margin-bottom: 8px;
+                ">
+                Very strong value/perf for "thinking-ish" workloads:
+                <strong style="color: var(--color-primary)"
+                  >$0.30/M input</strong
+                >
+                and
+                <strong style="color: var(--color-primary)"
+                  >$2.50/M output</strong
+                >
+                (≤200K input), plus batch pricing options.
+              </p>
+              <p
+                style="
+                  color: var(--color-text-tertiary);
+                  line-height: 1.6;
+                  font-size: 13px;
+                ">
+                <em>Why it's recommended:</em> Closest match to o4-mini's "high
+                throughput + good reasoning for the cost," with broad deployment
+                options in the Google ecosystem.
+              </p>
+            </div>
+
+            <div
+              style="
+                margin-bottom: 24px;
+                padding: 20px;
+                background: var(--color-surface-bg);
+                border-radius: 12px;
+                border: 1px solid var(--color-border);
+              ">
+              <h3
+                style="
+                  color: var(--color-text-primary);
+                  font-size: 16px;
+                  font-weight: 600;
+                  margin-bottom: 8px;
+                ">
+                2. Anthropic — Claude Haiku 4.5
+              </h3>
+              <p
+                style="
+                  color: var(--color-text-secondary);
+                  line-height: 1.6;
+                  margin-bottom: 8px;
+                ">
+                Fast/cheap Claude tier:
+                <strong style="color: var(--color-primary)">$1/M input</strong>
+                and
+                <strong style="color: var(--color-primary)">$5/M output</strong>
+                (plus caching/batch discounts).
+              </p>
+              <p
+                style="
+                  color: var(--color-text-tertiary);
+                  line-height: 1.6;
+                  font-size: 13px;
+                ">
+                <em>Why it's recommended:</em> If you like Claude's
+                style/tooling reliability but want something closer to "mini"
+                economics than Sonnet/Opus.
+              </p>
+            </div>
+
+            <div
+              style="
+                margin-bottom: 24px;
+                padding: 20px;
+                background: var(--color-surface-bg);
+                border-radius: 12px;
+                border: 1px solid var(--color-border);
+              ">
+              <h3
+                style="
+                  color: var(--color-text-primary);
+                  font-size: 16px;
+                  font-weight: 600;
+                  margin-bottom: 8px;
+                ">
+                3. DeepSeek — deepseek-reasoner (V3.2 thinking mode)
+              </h3>
+              <p
+                style="
+                  color: var(--color-text-secondary);
+                  line-height: 1.6;
+                  margin-bottom: 8px;
+                ">
+                Same attractive pricing structure as chat with a "thinking mode"
+                option, and long context; official pricing lists cache-hit/miss
+                and output rates.
+              </p>
+              <p
+                style="
+                  color: var(--color-text-tertiary);
+                  line-height: 1.6;
+                  font-size: 13px;
+                ">
+                <em>Why it's recommended:</em> Extremely cost-effective for
+                reasoning-heavy batch/scale scenarios, especially if you can
+                engineer for cache hits.
+              </p>
+            </div>
+          </section>
+
+          <section style="margin-bottom: 48px">
+            <h2
+              style="
+                color: var(--color-primary);
+                font-size: 20px;
+                font-weight: 700;
+                margin-bottom: 16px;
+                border-bottom: 2px solid var(--color-border);
+                padding-bottom: 8px;
+              ">
+              Swap-out for <strong>GPT-5.1</strong>
+              <span
+                style="
+                  font-weight: 400;
+                  font-size: 14px;
+                  color: var(--color-text-secondary);
+                "
+                >(flagship + adaptive reasoning + high ceiling)</span
+              >
+            </h2>
+
+            <div
+              style="
+                margin-bottom: 24px;
+                padding: 20px;
+                background: var(--color-surface-bg);
+                border-radius: 12px;
+                border: 1px solid var(--color-border);
+              ">
+              <h3
+                style="
+                  color: var(--color-text-primary);
+                  font-size: 16px;
+                  font-weight: 600;
+                  margin-bottom: 8px;
+                ">
+                1. Anthropic — Claude Opus 4.5
+              </h3>
+              <p
+                style="
+                  color: var(--color-text-secondary);
+                  line-height: 1.6;
+                  margin-bottom: 8px;
+                ">
+                The most direct "top-tier" substitute: priced at
+                <strong style="color: var(--color-primary)">$5/M input</strong>
+                and
+                <strong style="color: var(--color-primary)">$25/M output</strong
+                >.
+              </p>
+              <p
+                style="
+                  color: var(--color-text-tertiary);
+                  line-height: 1.6;
+                  font-size: 13px;
+                ">
+                <em>Why it's recommended:</em> If GPT-5.1 is your "bring out the
+                big gun" model for hard problems/coding agents, Opus is the
+                closest non-OpenAI counterpart.
+              </p>
+            </div>
+
+            <div
+              style="
+                margin-bottom: 24px;
+                padding: 20px;
+                background: var(--color-surface-bg);
+                border-radius: 12px;
+                border: 1px solid var(--color-border);
+              ">
+              <h3
+                style="
+                  color: var(--color-text-primary);
+                  font-size: 16px;
+                  font-weight: 600;
+                  margin-bottom: 8px;
+                ">
+                2. Google Vertex AI — Gemini 2.5 Pro
+              </h3>
+              <p
+                style="
+                  color: var(--color-text-secondary);
+                  line-height: 1.6;
+                  margin-bottom: 8px;
+                ">
+                Still the best price/performance frontier pick:
+                <strong style="color: var(--color-primary)"
+                  >$1.25/M input</strong
+                >
+                and
+                <strong style="color: var(--color-primary)"
+                  >$10/M output</strong
+                >
+                (≤200K input), with higher long-context tiers beyond that.
+              </p>
+              <p
+                style="
+                  color: var(--color-text-tertiary);
+                  line-height: 1.6;
+                  font-size: 13px;
+                ">
+                <em>Why it's recommended:</em> If you're cost-sensitive but need
+                a frontier model with breadth (and you're already comfortable
+                operating in GCP/Vertex).
+              </p>
+            </div>
+
+            <div
+              style="
+                margin-bottom: 24px;
+                padding: 20px;
+                background: var(--color-surface-bg);
+                border-radius: 12px;
+                border: 1px solid var(--color-border);
+              ">
+              <h3
+                style="
+                  color: var(--color-text-primary);
+                  font-size: 16px;
+                  font-weight: 600;
+                  margin-bottom: 8px;
+                ">
+                3. DeepSeek — deepseek-reasoner (V3.2)
+              </h3>
+              <p
+                style="
+                  color: var(--color-text-secondary);
+                  line-height: 1.6;
+                  margin-bottom: 8px;
+                ">
+                Disruptive economics for "reasoning at scale":
+                <strong style="color: var(--color-primary)"
+                  >$0.28/M input (cache miss)</strong
+                >
+                /
+                <strong style="color: var(--color-primary)"
+                  >$0.028/M (cache hit)</strong
+                >
+                and
+                <strong style="color: var(--color-primary)"
+                  >$0.42/M output</strong
+                >.
+              </p>
+              <p
+                style="
+                  color: var(--color-text-tertiary);
+                  line-height: 1.6;
+                  font-size: 13px;
+                ">
+                <em>Why it's recommended:</em> If GPT-5.1 is being used in
+                places where <em>cost dominates</em> and you can accept some
+                trade-offs in polish/robustness, this can be a massive win.
+              </p>
+            </div>
+          </section>
+        </div>
       </div>
+      <!-- End Recommended Swaps Tab -->
     </div>
-    <!-- End Model Comparison Tab -->
+    <!-- End container -->
 
     <div class="modal-overlay" id="definitionsModal">
       <div class="modal">
@@ -1348,99 +1863,111 @@
       function setupAutocomplete(inputId, dropdownId, dataSet) {
         const input = document.getElementById(inputId);
         const dropdown = document.getElementById(dropdownId);
-        
-        input.addEventListener('input', function() {
+
+        input.addEventListener("input", function () {
           const value = this.value.toLowerCase().trim();
-          
+
           if (value.length === 0) {
-            dropdown.classList.remove('show');
+            dropdown.classList.remove("show");
             return;
           }
-          
+
           // Check if input contains wildcards
-          if (value.includes('*')) {
-            dropdown.innerHTML = '<div class="autocomplete-empty">Using wildcard pattern</div>';
-            dropdown.classList.add('show');
+          if (value.includes("*")) {
+            dropdown.innerHTML =
+              '<div class="autocomplete-empty">Using wildcard pattern</div>';
+            dropdown.classList.add("show");
             return;
           }
-          
-          const filtered = Array.from(dataSet).filter(item => 
-            item.toLowerCase().includes(value)
-          ).sort();
-          
+
+          const filtered = Array.from(dataSet)
+            .filter((item) => item.toLowerCase().includes(value))
+            .sort();
+
           if (filtered.length === 0) {
-            dropdown.innerHTML = '<div class="autocomplete-empty">No matches found</div>';
-            dropdown.classList.add('show');
+            dropdown.innerHTML =
+              '<div class="autocomplete-empty">No matches found</div>';
+            dropdown.classList.add("show");
             return;
           }
-          
-          dropdown.innerHTML = filtered.slice(0, 10).map((item, index) => 
-            `<div class="autocomplete-item" data-value="${item}" data-index="${index}">${item}</div>`
-          ).join('');
-          
-          dropdown.classList.add('show');
+
+          dropdown.innerHTML = filtered
+            .slice(0, 10)
+            .map(
+              (item, index) =>
+                `<div class="autocomplete-item" data-value="${item}" data-index="${index}">${item}</div>`,
+            )
+            .join("");
+
+          dropdown.classList.add("show");
           currentAutocompleteIndex = -1;
           currentAutocompleteField = dropdownId;
-          
+
           // Add click handlers
-          dropdown.querySelectorAll('.autocomplete-item').forEach(item => {
-            item.addEventListener('click', function() {
+          dropdown.querySelectorAll(".autocomplete-item").forEach((item) => {
+            item.addEventListener("click", function () {
               input.value = this.dataset.value;
-              dropdown.classList.remove('show');
+              dropdown.classList.remove("show");
               filterAndRender();
             });
           });
         });
-        
-        input.addEventListener('keydown', function(e) {
-          if (!dropdown.classList.contains('show')) {
-            if (e.key === 'ArrowDown') {
+
+        input.addEventListener("keydown", function (e) {
+          if (!dropdown.classList.contains("show")) {
+            if (e.key === "ArrowDown") {
               e.preventDefault();
               // Trigger dropdown if there's text
               if (this.value.length > 0) {
-                this.dispatchEvent(new Event('input'));
+                this.dispatchEvent(new Event("input"));
               }
             }
             return;
           }
-          
-          const items = dropdown.querySelectorAll('.autocomplete-item');
-          
-          if (e.key === 'ArrowDown') {
+
+          const items = dropdown.querySelectorAll(".autocomplete-item");
+
+          if (e.key === "ArrowDown") {
             e.preventDefault();
-            currentAutocompleteIndex = Math.min(currentAutocompleteIndex + 1, items.length - 1);
+            currentAutocompleteIndex = Math.min(
+              currentAutocompleteIndex + 1,
+              items.length - 1,
+            );
             updateAutocompleteSelection(items);
-          } else if (e.key === 'ArrowUp') {
+          } else if (e.key === "ArrowUp") {
             e.preventDefault();
-            currentAutocompleteIndex = Math.max(currentAutocompleteIndex - 1, 0);
+            currentAutocompleteIndex = Math.max(
+              currentAutocompleteIndex - 1,
+              0,
+            );
             updateAutocompleteSelection(items);
-          } else if (e.key === 'Enter' || e.key === 'Tab') {
+          } else if (e.key === "Enter" || e.key === "Tab") {
             if (currentAutocompleteIndex >= 0) {
               e.preventDefault();
               items[currentAutocompleteIndex].click();
             }
-          } else if (e.key === 'Escape') {
-            dropdown.classList.remove('show');
+          } else if (e.key === "Escape") {
+            dropdown.classList.remove("show");
             currentAutocompleteIndex = -1;
           }
         });
-        
-        input.addEventListener('blur', function() {
+
+        input.addEventListener("blur", function () {
           // Delay to allow click events to fire
           setTimeout(() => {
-            dropdown.classList.remove('show');
+            dropdown.classList.remove("show");
             currentAutocompleteIndex = -1;
           }, 200);
         });
       }
-      
+
       function updateAutocompleteSelection(items) {
         items.forEach((item, index) => {
           if (index === currentAutocompleteIndex) {
-            item.classList.add('selected');
-            item.scrollIntoView({ block: 'nearest' });
+            item.classList.add("selected");
+            item.scrollIntoView({ block: "nearest" });
           } else {
-            item.classList.remove('selected');
+            item.classList.remove("selected");
           }
         });
       }
@@ -1559,8 +2086,8 @@
           });
 
           // Setup autocomplete for country and model filters
-          setupAutocomplete('countryFilter', 'countryAutocomplete', allRegions);
-          setupAutocomplete('modelFilter', 'modelAutocomplete', allModels);
+          setupAutocomplete("countryFilter", "countryAutocomplete", allRegions);
+          setupAutocomplete("modelFilter", "modelAutocomplete", allModels);
 
           updateChart(allData);
 
@@ -1600,8 +2127,11 @@
         });
 
         // Create array with all types
-        const allCounts = Array.from(allTypes).map(type => [type, counts[type] || 0]);
-        
+        const allCounts = Array.from(allTypes).map((type) => [
+          type,
+          counts[type] || 0,
+        ]);
+
         // Sort by count descending
         const sortedCounts = allCounts.sort((a, b) => b[1] - a[1]);
 
@@ -1612,7 +2142,7 @@
         }
 
         // Find max count for percentage calculation
-        const maxCount = Math.max(...sortedCounts.map(c => c[1]));
+        const maxCount = Math.max(...sortedCounts.map((c) => c[1]));
 
         // Build chart HTML with interactive bars
         chartBars.innerHTML = sortedCounts
@@ -1672,12 +2202,12 @@
         // Helper function to match with wildcard support
         const matchesPattern = (text, pattern) => {
           if (!pattern) return true;
-          if (pattern.includes('*')) {
+          if (pattern.includes("*")) {
             // Convert wildcard pattern to regex
             const regexPattern = pattern
-              .replace(/[.+?^${}()|[\]\\]/g, '\\$&') // Escape special regex chars
-              .replace(/\*/g, '.*'); // Convert * to .*
-            const regex = new RegExp('^' + regexPattern + '$', 'i');
+              .replace(/[.+?^${}()|[\]\\]/g, "\\$&") // Escape special regex chars
+              .replace(/\*/g, ".*"); // Convert * to .*
+            const regex = new RegExp("^" + regexPattern + "$", "i");
             return regex.test(text);
           }
           // Default substring match
@@ -1805,19 +2335,19 @@
       // Tab switching
       function switchTab(tabName) {
         // Hide all tabs
-        document.querySelectorAll('.tab-content').forEach(tab => {
-          tab.classList.remove('active');
+        document.querySelectorAll(".tab-content").forEach((tab) => {
+          tab.classList.remove("active");
         });
-        document.querySelectorAll('.tab-button').forEach(btn => {
-          btn.classList.remove('active');
+        document.querySelectorAll(".tab-button").forEach((btn) => {
+          btn.classList.remove("active");
         });
-        
+
         // Show selected tab
-        document.getElementById(`tab-${tabName}`).classList.add('active');
-        event.target.classList.add('active');
+        document.getElementById(`tab-${tabName}`).classList.add("active");
+        event.target.classList.add("active");
 
         // Load provider data if switching to providers tab
-        if (tabName === 'providers' && providerData.length === 0) {
+        if (tabName === "providers" && providerData.length === 0) {
           loadProviderData();
         }
       }
@@ -1827,7 +2357,7 @@
         try {
           const response = await fetch("model-provider-listings.json");
           if (!response.ok) throw new Error("Failed to load provider data");
-          
+
           const jsonData = await response.json();
           providerData = jsonData.models || [];
 
@@ -1836,14 +2366,26 @@
             allProviders.add(model.provider);
             allProviderModels.add(model.display_name);
             if (model.tags) {
-              model.tags.forEach(tag => allTags.add(tag));
+              model.tags.forEach((tag) => allTags.add(tag));
             }
           });
 
           // Set up autocomplete for provider filters
-          setupAutocomplete('providerNameFilter', 'providerAutocomplete', allProviders);
-          setupAutocomplete('providerModelFilter', 'providerModelAutocomplete', allProviderModels);
-          setupAutocomplete('providerTagFilter', 'providerTagAutocomplete', allTags);
+          setupAutocomplete(
+            "providerNameFilter",
+            "providerAutocomplete",
+            allProviders,
+          );
+          setupAutocomplete(
+            "providerModelFilter",
+            "providerModelAutocomplete",
+            allProviderModels,
+          );
+          setupAutocomplete(
+            "providerTagFilter",
+            "providerTagAutocomplete",
+            allTags,
+          );
 
           // Initial render
           filterAndRenderProviders();
@@ -1855,11 +2397,11 @@
       // Helper function for pattern matching (reuse from Azure tab)
       const matchesPattern = (text, pattern) => {
         if (!pattern) return true;
-        if (pattern.includes('*')) {
+        if (pattern.includes("*")) {
           const regexPattern = pattern
-            .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-            .replace(/\*/g, '.*');
-          const regex = new RegExp('^' + regexPattern + '$', 'i');
+            .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+            .replace(/\*/g, ".*");
+          const regex = new RegExp("^" + regexPattern + "$", "i");
           return regex.test(text);
         }
         return text.toLowerCase().includes(pattern.toLowerCase());
@@ -1867,16 +2409,29 @@
 
       // Filter and render providers
       function filterAndRenderProviders() {
-        const providerFilter = document.getElementById('providerNameFilter').value.toLowerCase().trim();
-        const modelFilter = document.getElementById('providerModelFilter').value.toLowerCase().trim();
-        const tagFilter = document.getElementById('providerTagFilter').value.toLowerCase().trim();
+        const providerFilter = document
+          .getElementById("providerNameFilter")
+          .value.toLowerCase()
+          .trim();
+        const modelFilter = document
+          .getElementById("providerModelFilter")
+          .value.toLowerCase()
+          .trim();
+        const tagFilter = document
+          .getElementById("providerTagFilter")
+          .value.toLowerCase()
+          .trim();
 
         const filtered = providerData.filter((model) => {
-          const matchesProvider = matchesPattern(model.provider, providerFilter);
+          const matchesProvider = matchesPattern(
+            model.provider,
+            providerFilter,
+          );
           const matchesModel = matchesPattern(model.display_name, modelFilter);
-          const matchesTag = !tagFilter || (model.tags && model.tags.some(tag => 
-            matchesPattern(tag, tagFilter)
-          ));
+          const matchesTag =
+            !tagFilter ||
+            (model.tags &&
+              model.tags.some((tag) => matchesPattern(tag, tagFilter)));
 
           return matchesProvider && matchesModel && matchesTag;
         });
@@ -1887,26 +2442,36 @@
 
       // Render provider results
       function renderProviderResults(data) {
-        const tbody = document.getElementById('providerResultsBody');
-        const noResults = document.getElementById('providerNoResults');
-        const table = document.getElementById('providerTable');
+        const tbody = document.getElementById("providerResultsBody");
+        const noResults = document.getElementById("providerNoResults");
+        const table = document.getElementById("providerTable");
 
-        tbody.innerHTML = '';
+        tbody.innerHTML = "";
 
         if (data.length === 0) {
-          table.style.display = 'none';
-          noResults.style.display = 'block';
+          table.style.display = "none";
+          noResults.style.display = "block";
           return;
         }
 
-        table.style.display = 'table';
-        noResults.style.display = 'none';
+        table.style.display = "table";
+        noResults.style.display = "none";
+
+        // Calculate max values for data bars
+        const inputPrices = data
+          .map((m) => m.pricing?.input_per_1m)
+          .filter((p) => p != null);
+        const outputPrices = data
+          .map((m) => m.pricing?.output_per_1m)
+          .filter((p) => p != null);
+        const maxInputPrice = Math.max(...inputPrices, 0);
+        const maxOutputPrice = Math.max(...outputPrices, 0);
 
         data.forEach((model) => {
-          const row = document.createElement('tr');
-          
+          const row = document.createElement("tr");
+
           // Model name
-          const modelCell = document.createElement('td');
+          const modelCell = document.createElement("td");
           modelCell.innerHTML = `
             <div style="font-weight: 600; color: var(--color-text-primary);">${model.display_name}</div>
             <div style="font-size: 11px; color: var(--color-text-tertiary); font-family: monospace;">${model.id}</div>
@@ -1914,71 +2479,96 @@
           row.appendChild(modelCell);
 
           // Provider
-          const providerCell = document.createElement('td');
+          const providerCell = document.createElement("td");
           providerCell.innerHTML = `<span class="provider-badge">${model.provider}</span>`;
           row.appendChild(providerCell);
 
           // Modalities
-          const modalitiesCell = document.createElement('td');
+          const modalitiesCell = document.createElement("td");
           if (model.modalities && model.modalities.length > 0) {
-            modalitiesCell.innerHTML = model.modalities.map(m => 
-              `<span class="tag">${m}</span>`
-            ).join(' ');
+            modalitiesCell.innerHTML = model.modalities
+              .map((m) => `<span class="tag">${m}</span>`)
+              .join(" ");
           } else {
-            modalitiesCell.textContent = '—';
+            modalitiesCell.textContent = "—";
           }
           row.appendChild(modalitiesCell);
 
           // Context length
-          const contextCell = document.createElement('td');
-          contextCell.className = 'pricing-cell';
+          const contextCell = document.createElement("td");
+          contextCell.className = "pricing-cell";
           if (model.context_length_tokens) {
-            contextCell.textContent = (model.context_length_tokens / 1000).toLocaleString() + 'K';
+            contextCell.textContent =
+              (model.context_length_tokens / 1000).toLocaleString() + "K";
           } else {
-            contextCell.textContent = '—';
+            contextCell.textContent = "—";
           }
           row.appendChild(contextCell);
 
-          // Pricing
-          const pricingCell = document.createElement('td');
-          pricingCell.className = 'pricing-cell';
-          if (model.pricing && (model.pricing.input_per_1m || model.pricing.output_per_1m)) {
-            const input = model.pricing.input_per_1m ? `$${model.pricing.input_per_1m.toFixed(2)}` : '—';
-            const output = model.pricing.output_per_1m ? `$${model.pricing.output_per_1m.toFixed(2)}` : '—';
-            pricingCell.innerHTML = `
-              <div style="font-size: 10px; color: var(--color-text-secondary);">In: ${input}</div>
-              <div style="font-size: 10px; color: var(--color-text-secondary);">Out: ${output}</div>
+          // Input Pricing
+          const inputPricingCell = document.createElement("td");
+          inputPricingCell.className = "pricing-cell";
+          if (model.pricing && model.pricing.input_per_1m) {
+            const price = model.pricing.input_per_1m;
+            const percentage =
+              maxInputPrice > 0 ? (price / maxInputPrice) * 100 : 0;
+            inputPricingCell.innerHTML = `
+              <div style="font-size: 12px; margin-bottom: 2px;">$${price.toFixed(2)}</div>
+              <div style="width: 100%; height: 4px; background: var(--color-surface-bg); border-radius: 2px; overflow: hidden;">
+                <div style="width: ${percentage}%; height: 100%; background: var(--color-primary); transition: width 0.3s;"></div>
+              </div>
             `;
           } else {
-            pricingCell.textContent = '—';
+            inputPricingCell.textContent = "—";
           }
-          row.appendChild(pricingCell);
+          row.appendChild(inputPricingCell);
+
+          // Output Pricing
+          const outputPricingCell = document.createElement("td");
+          outputPricingCell.className = "pricing-cell";
+          if (model.pricing && model.pricing.output_per_1m) {
+            const price = model.pricing.output_per_1m;
+            const percentage =
+              maxOutputPrice > 0 ? (price / maxOutputPrice) * 100 : 0;
+            outputPricingCell.innerHTML = `
+              <div style="font-size: 12px; margin-bottom: 2px;">$${price.toFixed(2)}</div>
+              <div style="width: 100%; height: 4px; background: var(--color-surface-bg); border-radius: 2px; overflow: hidden;">
+                <div style="width: ${percentage}%; height: 100%; background: var(--color-primary); transition: width 0.3s;"></div>
+              </div>
+            `;
+          } else {
+            outputPricingCell.textContent = "—";
+          }
+          row.appendChild(outputPricingCell);
 
           // Availability
-          const availabilityCell = document.createElement('td');
+          const availabilityCell = document.createElement("td");
           if (model.availability) {
             const avail = [];
-            if (model.availability.openai_api) avail.push('OpenAI');
-            if (model.availability.azure_ai_foundry) avail.push('Azure');
-            if (model.availability.openrouter) avail.push('OpenRouter');
-            availabilityCell.innerHTML = avail.map(a => 
-              `<span class="availability-check available">✓ ${a}</span>`
-            ).join('<br>');
+            if (model.availability.openai_api) avail.push("OpenAI");
+            if (model.availability.azure_ai_foundry) avail.push("Azure");
+            if (model.availability.openrouter) avail.push("OpenRouter");
+            availabilityCell.innerHTML = avail
+              .map(
+                (a) =>
+                  `<span class="availability-check available">✓ ${a}</span>`,
+              )
+              .join("<br>");
           } else {
-            availabilityCell.textContent = '—';
+            availabilityCell.textContent = "—";
           }
           row.appendChild(availabilityCell);
 
-          // Tags
-          const tagsCell = document.createElement('td');
-          if (model.tags && model.tags.length > 0) {
-            tagsCell.innerHTML = '<div class="tag-list">' + 
-              model.tags.map(tag => `<span class="tag">${tag}</span>`).join('') +
-              '</div>';
+          // Arena Score
+          const arenaCell = document.createElement("td");
+          arenaCell.className = "pricing-cell";
+          if (model.benchmarks && model.benchmarks.arena_score) {
+            arenaCell.textContent = model.benchmarks.arena_score.toString();
+            arenaCell.style.fontWeight = "600";
           } else {
-            tagsCell.textContent = '—';
+            arenaCell.textContent = "—";
           }
-          row.appendChild(tagsCell);
+          row.appendChild(arenaCell);
 
           tbody.appendChild(row);
         });
@@ -1986,26 +2576,34 @@
 
       // Update provider stats
       function updateProviderStats(filteredData) {
-        const uniqueProviders = new Set(filteredData.map(m => m.provider));
-        
-        document.getElementById('providerTotalModels').textContent = providerData.length;
-        document.getElementById('providerFilteredModels').textContent = filteredData.length;
-        document.getElementById('providerCount').textContent = uniqueProviders.size;
+        const uniqueProviders = new Set(filteredData.map((m) => m.provider));
+
+        document.getElementById("providerTotalModels").textContent =
+          providerData.length;
+        document.getElementById("providerFilteredModels").textContent =
+          filteredData.length;
+        document.getElementById("providerCount").textContent =
+          uniqueProviders.size;
       }
 
       // Clear provider filters
       function clearProviderFilters() {
-        document.getElementById('providerNameFilter').value = '';
-        document.getElementById('providerModelFilter').value = '';
-        document.getElementById('providerTagFilter').value = '';
+        document.getElementById("providerNameFilter").value = "";
+        document.getElementById("providerModelFilter").value = "";
+        document.getElementById("providerTagFilter").value = "";
         filterAndRenderProviders();
       }
 
       // Set up event listeners for provider tab
-      document.getElementById('providerNameFilter')?.addEventListener('input', filterAndRenderProviders);
-      document.getElementById('providerModelFilter')?.addEventListener('input', filterAndRenderProviders);
-      document.getElementById('providerTagFilter')?.addEventListener('input', filterAndRenderProviders);
-
+      document
+        .getElementById("providerNameFilter")
+        ?.addEventListener("input", filterAndRenderProviders);
+      document
+        .getElementById("providerModelFilter")
+        ?.addEventListener("input", filterAndRenderProviders);
+      document
+        .getElementById("providerTagFilter")
+        ?.addEventListener("input", filterAndRenderProviders);
     </script>
   </body>
 </html>
